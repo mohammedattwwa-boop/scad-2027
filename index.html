@@ -65,7 +65,7 @@
     border-bottom: 3px double #004b87; padding-bottom: 10px; margin-bottom: 10px;
   }
   .header-right { text-align: right; display: flex; align-items: center; gap: 10px; }
-  .header-right img { width: 65px; height: 65px; object-fit: contain; }
+  .header-right img, .header-right svg { width: 62px; height: 62px; object-fit: contain; }
   .header-right-text div { font-weight: 800; font-size: 13px; color: #004b87; line-height: 1.4; }
   .header-center { text-align: center; align-self: center; }
   .header-center h1 { font-size: 17px; margin: 0; color: #000; text-decoration: underline; }
@@ -116,7 +116,7 @@
 
 <div class="container">
   <div class="logo-setup">
-    <strong>إعداد شعار الهيئة (اختياري):</strong> إذا لم يظهر الشعار تلقائياً يمكنك اختيار صورته من جهازك هنا:
+    <strong>شعار الهيئة (اختياري):</strong> تم وضع شعار مدمج جاهز للعمل فوراً، ويمكنك استبداله بصورة شعار الهيئة من جهازك هنا:
     <input type="file" accept="image/*" onchange="updateLogo(this)">
   </div>
 
@@ -155,8 +155,8 @@
       <div class="field">
         <label>الحالة الاجتماعية *</label>
         <select id="maritalStatus" onchange="toggleMarital()">
-          <option value="متزوج">متزوج</option>
-          <option value="أعزب" selected>أعزب</option>
+          <option value="متزوج" selected>متزوج</option>
+          <option value="أعزب">أعزب</option>
           <option value="مطلق">مطلق</option>
           <option value="أرمل">أرمل</option>
         </select>
@@ -188,7 +188,7 @@
   </div>
 
   <!-- ثانياً: بيانات الزوجة -->
-  <div class="card" id="wivesSection" style="display:none;">
+  <div class="card" id="wivesSection">
     <h2>ثانياً: بيانات الزوجة (بحد أقصى 4 زوجات)</h2>
     <div id="wivesContainer"></div>
     <button type="button" class="btn btn-add" id="addWifeBtn" onclick="addWife()">+ إضافة زوجة</button>
@@ -214,9 +214,9 @@
 
 <script>
 // الصق رابط تطبيق الويب من Google Apps Script هنا بين علامتي التنصيص
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygSgu8mooxapa3F5DR_Y47M33pZWgFfam3SBINilxgNC6hQHiDR0EbVCFs7DXS4JZL/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9X5whixgHeoa_wRvOW1D_xqDQqx6gQwIl6HuFD9mEooy0KMx4ZAf_XRwBhihqM_MM/exec";
 
-let logoDataUrl = "https://wikimedia.org";
+let customLogoBase64 = "";
 const imagesStore = {};
 let wives = [];
 let children = [];
@@ -382,8 +382,7 @@ function updateChildNid(idx, el) {
   const info = parseNationalId(el.value);
   if (info) {
     children[idx].gender = info.gender;
-    const newDocType = info.age >= 15 ? "id" : "birth";
-    children[idx].docType = newDocType;
+    children[idx].docType = info.age >= 15 ? "id" : "birth";
     renderChildrenInputs();
   }
   renderPreview();
@@ -401,10 +400,11 @@ function restorePreviews(keys) {
 function updateLogo(input) {
   if (!input.files[0]) return;
   const reader = new FileReader();
-  reader.onload = e => { logoDataUrl = e.target.result; renderPreview(); };
+  reader.onload = e => { customLogoBase64 = e.target.result; renderPreview(); };
   reader.readAsDataURL(input.files[0]);
 }
 
 function handleImage(input, key, crop4x6, label) {
   if (!input.files[0]) return;
-  con
+  const reader = new FileReader();
+  r
