@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إقرار حالة اجتماعية لعام 2027 - هيئة قناة السويس</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://cloudflare.com"></script>
+<style>
+  :root {
+    --primary: #004b87;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+  body { background: var(--bg); margin: 0; padding: 15px; color: #1e293b; }
+  .container { max-width: 950px; margin: auto; }
+  .card {
+    background: var(--card); border-radius: 12px; padding: 20px;
+    margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--primary);
+  }
+  h2 { color: var(--primary); margin-top: 0; font-size: 1.2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; }
+  label { font-weight: 700; font-size: 0.88rem; margin-bottom: 5px; color: #334155; }
+  input, select {
+    padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.95rem; background: #fff;
+  }
+  input[readonly] { background: #f1f5f9; color: #475569; font-weight: 600; }
+  .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 15px; }
+  .upload-box {
+    border: 2px dashed #94a3b8; border-radius: 8px; padding: 10px; text-align: center;
+    cursor: pointer; background: #f8fafc; transition: 0.2s;
+  }
+  .upload-box:hover { border-color: var(--primary); background: #eff6ff; }
+  .upload-box img { max-width: 100%; max-height: 105px; margin-top: 8px; border-radius: 6px; display: none; object-fit: cover; }
+  .upload-box span { font-size: 0.82rem; font-weight: 700; color: var(--primary); display: block; }
+  .sub-card {
+    border: 1px solid #cbd5e1; border-radius: 10px; padding: 15px;
+    margin-top: 15px; background: #f8fafc; position: relative;
+  }
+  .btn {
+    padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700;
+    cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-add { background: #0d9488; color: #fff; margin-top: 10px; }
+  .btn-del { background: #ef4444; color: #fff; padding: 4px 12px; font-size: 0.8rem; position: absolute; left: 15px; top: 15px; }
+  .btn-submit {
+    background: var(--primary); color: #fff; width: 100%; justify-content: center;
+    padding: 15px; font-size: 1.15rem; margin-top: 12px;
+  }
+  .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+  
+  /* تنسيق ورقة الطباعة والـ PDF */
+  #pdf-wrapper { background: #fff; padding: 15px; border: 1px solid #cbd5e1; overflow-x: auto; }
+  #pdf-document {
+    width: 190mm; margin: auto; background: #fff; color: #000;
+    font-size: 11.5px; line-height: 1.45;
+  }
+  .doc-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 3px double #004b87; padding-bottom: 10px; margin-bottom: 10px;
+  }
+  .header-right { text-align: right; display: flex; align-items: center; gap: 10px; }
+  .header-right img { width: 65px; height: 65px; object-fit: contain; }
+  .header-right-text div { font-weight: 800; font-size: 13px; color: #004b87; line-height: 1.4; }
+  .header-center { text-align: center; align-self: center; }
+  .header-center h1 { font-size: 17px; margin: 0; color: #000; text-decoration: underline; }
+  .header-left { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .photo-frame {
+    width: 30mm; height: 40mm; border: 1.5px solid #000;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc;
+  }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+  
+  /* جدول الرقم القومي 14 خانة تحت الصورة */
+  table.nid-grid { border-collapse: collapse; direction: ltr; }
+  table.nid-grid td {
+    width: 14px; height: 18px; border: 1px solid #000; text-align: center;
+    font-size: 10px; font-weight: 800; padding: 0;
+  }
+
+  .sec-title {
+    background: #004b87; color: #fff; padding: 4px 10px; font-weight: 700;
+    font-size: 12.5px; margin: 8px 0 5px; border-radius: 4px;
+  }
+  table.print-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  table.print-table th, table.print-table td {
+    border: 1px solid #334155; padding: 4px 5px; text-align: center; font-size: 10.5px;
+  }
+  table.print-table th { background: #e2e8f0; font-weight: 700; }
+  table.print-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .thumb-4x6 { width: 20mm; height: 27mm; object-fit: cover; border: 1px solid #64748b; display: block; margin: auto; }
+  .declaration-box {
+    margin-top: 12px; border: 1px solid #000; padding: 10px; border-radius: 6px;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .sig-row { display: flex; justify-content: space-between; margin-top: 18px; font-weight: 700; font-size: 12.5px; }
+  
+  /* صفحات المرفقات */
+  .attachments-page { page-break-before: always; break-before: page; padding-top: 8px; }
+  .att-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .att-item {
+    border: 1px solid #475569; padding: 6px; text-align: center; border-radius: 6px;
+    break-inside: avoid; page-break-inside: avoid; background: #fff;
+  }
+  .att-item h4 { margin: 0 0 5px; font-size: 11.5px; color: #004b87; background: #f1f5f9; padding: 3px; }
+  .att-item img { max-width: 100%; max-height: 60mm; object-fit: contain; }
+  .logo-setup { background: #fffbeb; border: 1px solid #f59e0b; padding: 8px 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo-setup">
+    <strong>إعداد شعار الهيئة (اختياري):</strong> إذا لم يظهر الشعار تلقائياً يمكنك اختيار صورته من جهازك هنا:
+    <input type="file" accept="image/*" onchange="updateLogo(this)">
+  </div>
+
+  <!-- أولاً: البيانات الأساسية -->
+  <div class="card">
+    <h2>أولاً: البيانات الأساسية</h2>
+    <div class="grid">
+      <div class="field">
+        <label>رقم الموظف (إجباري - يحفظ به الملف) *</label>
+        <input type="text" id="empId" placeholder="أدخل رقم الموظف" oninput="renderPreview()">
+      </div>
+      <div class="field">
+        <label>الاسم رباعي *</label>
+        <input type="text" id="empName" placeholder="الاسم رباعي بالكامل" oninput="renderPreview()">
+      </div>
+      <div class="field">
+        <label>الوظيفة *</label>
+        <input type="text" id="empJob" placeholder="المسمى الوظيفي" oninput="renderPreview()">
+      </div>
+      <div class="field">
+        <label>الرقم القومي (14 رقماً) *</label>
+        <input type="text" id="empNid" maxlength="14" placeholder="أدخل 14 رقماً" oninput="handleEmpNid()">
+      </div>
+      <div class="field">
+        <label>تاريخ الميلاد (تلقائي من الرقم القومي)</label>
+        <input type="text" id="empDob" readonly>
+      </div>
+      <div class="field">
+        <label>موقع العمل *</label>
+        <input type="text" id="empLocation" placeholder="مثال: إدارة الكراكات / كراكة..." oninput="renderPreview()">
+      </div>
+      <div class="field">
+        <label>رقم الموبايل *</label>
+        <input type="tel" id="empPhone" placeholder="01xxxxxxxxx" oninput="renderPreview()">
+      </div>
+      <div class="field">
+        <label>الحالة الاجتماعية *</label>
+        <select id="maritalStatus" onchange="toggleMarital()">
+          <option value="متزوج">متزوج</option>
+          <option value="أعزب" selected>أعزب</option>
+          <option value="مطلق">مطلق</option>
+          <option value="أرمل">أرمل</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="upload-grid">
+      <label class="upload-box">
+        <span>+ الصورة الشخصية للموظف (4×6) *</span>
+        <input type="file" accept="image/*" hidden onchange="handleImage(this, 'empPhoto', true, 'صورة_شخصية_الموظف')">
+        <img id="prev_empPhoto">
+      </label>
+      <label class="upload-box">
+        <span>+ وجه بطاقة الموظف *</span>
+        <input type="file" accept="image/*" hidden onchange="handleImage(this, 'empIdFront', false, 'بطاقة_الموظف_وجه')">
+        <img id="prev_empIdFront">
+      </label>
+      <label class="upload-box">
+        <span>+ ظهر بطاقة الموظف *</span>
+        <input type="file" accept="image/*" hidden onchange="handleImage(this, 'empIdBack', false, 'بطاقة_الموظف_ظهر')">
+        <img id="prev_empIdBack">
+      </label>
+      <label class="upload-box">
+        <span>+ كارنيه التأمين الصحي الشامل</span>
+        <input type="file" accept="image/*" hidden onchange="handleImage(this, 'empHealthCard', false, 'تأمين_صحي_الموظف')">
+        <img id="prev_empHealthCard">
+      </label>
+    </div>
+  </div>
+
+  <!-- ثانياً: بيانات الزوجة -->
+  <div class="card" id="wivesSection" style="display:none;">
+    <h2>ثانياً: بيانات الزوجة (بحد أقصى 4 زوجات)</h2>
+    <div id="wivesContainer"></div>
+    <button type="button" class="btn btn-add" id="addWifeBtn" onclick="addWife()">+ إضافة زوجة</button>
+  </div>
+
+  <!-- ثالثاً: بيانات الأبناء -->
+  <div class="card">
+    <h2>ثالثاً: بيانات الأبناء (إن وجد)</h2>
+    <div id="childrenContainer"></div>
+    <button type="button" class="btn btn-add" onclick="addChild()">+ إضافة ابن أو ابنة</button>
+  </div>
+
+  <!-- معاينة الإقرار والحفظ -->
+  <div class="card">
+    <h2>معاينة الإقرار قبل الحفظ والإرسال</h2>
+    <div id="pdf-wrapper">
+      <div id="pdf-document"></div>
+    </div>
+    <button type="button" class="btn btn-submit" id="submitBtn" onclick="submitForm()">اعتماد وإرسال الاستمارة وحفظ PDF</button>
+    <p id="statusMsg" style="text-align:center; font-weight:700; margin-top:10px;"></p>
+  </div>
+</div>
+
+<script>
+// الصق رابط تطبيق الويب من Google Apps Script هنا بين علامتي التنصيص
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygSgu8mooxapa3F5DR_Y47M33pZWgFfam3SBINilxgNC6hQHiDR0EbVCFs7DXS4JZL/exec";
+
+let logoDataUrl = "https://wikimedia.org";
+const imagesStore = {};
+let wives = [];
+let children = [];
+
+function toEnglishDigits(str) {
+  return String(str).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+}
+
+function parseNationalId(nid) {
+  nid = toEnglishDigits(nid).trim();
+  if (!/^[23]\d{13}$/.test(nid)) return null;
+  const century = nid[0] === "2" ? "19" : "20";
+  const year = century + nid.substring(1, 3);
+  const month = nid.substring(3, 5);
+  const day = nid.substring(5, 7);
+  const gender = parseInt(nid[12]) % 2 === 1 ? "ذكر" : "أنثى";
+  const birthDate = new Date(`${year}-${month}-${day}`);
+  if (isNaN(birthDate.getTime())) return null;
+  const age = Math.floor((new Date() - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
+  return { dob: `${year}/${month}/${day}`, gender, age };
+}
+
+function handleEmpNid() {
+  const input = document.getElementById("empNid");
+  input.value = toEnglishDigits(input.value);
+  const info = parseNationalId(input.value);
+  document.getElementById("empDob").value = info ? info.dob : "";
+  renderPreview();
+}
+
+function toggleMarital() {
+  const st = document.getElementById("maritalStatus").value;
+  const sec = document.getElementById("wivesSection");
+  if (st === "متزوج") {
+    sec.style.display = "block";
+    if (wives.length === 0) addWife();
+  } else {
+    sec.style.display = "none";
+    wives = [];
+    document.getElementById("wivesContainer").innerHTML = "";
+  }
+  renderPreview();
+}
+
+function addWife() {
+  if (wives.length >= 4) return alert("الحد الأقصى 4 زوجات");
+  const id = Date.now() + Math.random();
+  wives.push({ id, name: "", nid: "", marriageDate: "", job: "", workplace: "", notes: "" });
+  renderWivesInputs();
+  renderPreview();
+}
+
+function removeWife(id) {
+  wives = wives.filter(w => w.id !== id);
+  renderWivesInputs();
+  renderPreview();
+}
+
+function renderWivesInputs() {
+  const container = document.getElementById("wivesContainer");
+  container.innerHTML = "";
+  wives.forEach((w, idx) => {
+    const num = idx + 1;
+    const div = document.createElement("div");
+    div.className = "sub-card";
+    div.innerHTML = `
+      <strong>بيانات الزوجة (${num})</strong>
+      <button type="button" class="btn btn-del" onclick="removeWife(${w.id})">حذف</button>
+      <div class="grid" style="margin-top:10px;">
+        <div class="field"><label>الاسم رباعي *</label><input type="text" value="${w.name}" oninput="wives[${idx}].name=this.value; renderPreview()"></div>
+        <div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="${w.nid}" oninput="this.value=toEnglishDigits(this.value); wives[${idx}].nid=this.value; renderPreview()"></div>
+        <div class="field"><label>تاريخ الزواج</label><input type="date" value="${w.marriageDate}" onchange="wives[${idx}].marriageDate=this.value; renderPreview()"></div>
+        <div class="field"><label>الوظيفة</label><input type="text" value="${w.job}" placeholder="مثال: ربة منزل / معلمة" oninput="wives[${idx}].job=this.value; renderPreview()"></div>
+        <div class="field"><label>جهة العمل</label><input type="text" value="${w.workplace}" placeholder="اسم جهة العمل أو لا يوجد" oninput="wives[${idx}].workplace=this.value; renderPreview()"></div>
+        <div class="field"><label>ملاحظات</label><input type="text" value="${w.notes}" oninput="wives[${idx}].notes=this.value; renderPreview()"></div>
+      </div>
+      <div class="upload-grid">
+        <label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifePhoto_${w.id}', true, 'زوجة_${num}_صورة_شخصية')"><img id="prev_wifePhoto_${w.id}"></label>
+        <label class="upload-box"><span>+ وجه بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeFront_${w.id}', false, 'زوجة_${num}_بطاقة_وجه')"><img id="prev_wifeFront_${w.id}"></label>
+        <label class="upload-box"><span>+ ظهر بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeBack_${w.id}', false, 'زوجة_${num}_بطاقة_ظهر')"><img id="prev_wifeBack_${w.id}"></label>
+        <label class="upload-box"><span>+ كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeHealth_${w.id}', false, 'زوجة_${num}_تأمين_صحي')"><img id="prev_wifeHealth_${w.id}"></label>
+      </div>
+    `;
+    container.appendChild(div);
+    restorePreviews([`wifePhoto_${w.id}`, `wifeFront_${w.id}`, `wifeBack_${w.id}`, `wifeHealth_${w.id}`]);
+  });
+  document.getElementById("addWifeBtn").style.display = wives.length >= 4 ? "none" : "inline-flex";
+}
+
+function addChild() {
+  const id = Date.now() + Math.random();
+  children.push({ id, name: "", nid: "", gender: "ذكر", marital: "أعزب", job: "", workplace: "", notes: "", docType: "birth" });
+  renderChildrenInputs();
+  renderPreview();
+}
+
+function removeChild(id) {
+  children = children.filter(c => c.id !== id);
+  renderChildrenInputs();
+  renderPreview();
+}
+
+function renderChildrenInputs() {
+  const container = document.getElementById("childrenContainer");
+  container.innerHTML = "";
+  children.forEach((c, idx) => {
+    const num = idx + 1;
+    const isAdult = c.docType === "id";
+    const div = document.createElement("div");
+    div.className = "sub-card";
+    div.innerHTML = `
+      <strong>بيانات الابن / الابنة (${num})</strong>
+      <button type="button" class="btn btn-del" onclick="removeChild(${c.id})">حذف</button>
+      <div class="grid" style="margin-top:10px;">
+        <div class="field"><label>الاسم رباعي *</label><input type="text" value="${c.name}" oninput="children[${idx}].name=this.value; renderPreview()"></div>
+        <div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="${c.nid}" oninput="updateChildNid(${idx}, this)"></div>
+        <div class="field">
+          <label>النوع (تلقائي من الرقم القومي)</label>
+          <select onchange="children[${idx}].gender=this.value; renderPreview()">
+            <option value="ذكر" ${c.gender === "ذكر" ? "selected" : ""}>ذكر</option>
+            <option value="أنثى" ${c.gender === "أنثى" ? "selected" : ""}>أنثى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>الحالة الاجتماعية</label>
+          <select onchange="children[${idx}].marital=this.value; renderPreview()">
+            <option value="أعزب" ${c.marital === "أعزب" ? "selected" : ""}>أعزب</option>
+            <option value="متزوج" ${c.marital === "متزوج" ? "selected" : ""}>متزوج</option>
+            <option value="مطلق" ${c.marital === "مطلق" ? "selected" : ""}>مطلق</option>
+            <option value="أرمل" ${c.marital === "أرمل" ? "selected" : ""}>أرمل</option>
+          </select>
+        </div>
+        <div class="field"><label>المهنة</label><input type="text" value="${c.job}" placeholder="طالب / طفل / موظف..." oninput="children[${idx}].job=this.value; renderPreview()"></div>
+        <div class="field"><label>جهة العمل / الدراسة</label><input type="text" value="${c.workplace}" placeholder="اسم المدرسة أو الجامعة أو العمل" oninput="children[${idx}].workplace=this.value; renderPreview()"></div>
+        <div class="field"><label>ملاحظات</label><input type="text" value="${c.notes}" oninput="children[${idx}].notes=this.value; renderPreview()"></div>
+        <div class="field">
+          <label>نوع المستند (تلقائي حسب السن)</label>
+          <select onchange="children[${idx}].docType=this.value; renderChildrenInputs(); renderPreview();">
+            <option value="birth" ${!isAdult ? "selected" : ""}>شهادة ميلاد (لم تصدر بطاقة)</option>
+            <option value="id" ${isAdult ? "selected" : ""}>بطاقة رقم قومي (صدرت بطاقة)</option>
+          </select>
+        </div>
+      </div>
+      <div class="upload-grid">
+        <label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childPhoto_${c.id}', true, 'ابن_${num}_صورة_شخصية')"><img id="prev_childPhoto_${c.id}"></label>
+        ${!isAdult ? `
+          <label class="upload-box"><span>+ صورة شهادة الميلاد</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childBirth_${c.id}', false, 'ابن_${num}_شهادة_ميلاد')"><img id="prev_childBirth_${c.id}"></label>
+        ` : `
+          <label class="upload-box"><span>+ وجه بطاقة الابن</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childIdFront_${c.id}', false, 'ابن_${num}_بطاقة_وجه')"><img id="prev_childIdFront_${c.id}"></label>
+          <label class="upload-box"><span>+ ظهر بطاقة الابن</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childIdBack_${c.id}', false, 'ابن_${num}_بطاقة_ظهر')"><img id="prev_childIdBack_${c.id}"></label>
+        `}
+        <label class="upload-box"><span>+ كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childHealth_${c.id}', false, 'ابن_${num}_تأمين_صحي')"><img id="prev_childHealth_${c.id}"></label>
+      </div>
+    `;
+    container.appendChild(div);
+    restorePreviews([`childPhoto_${c.id}`, `childBirth_${c.id}`, `childIdFront_${c.id}`, `childIdBack_${c.id}`, `childHealth_${c.id}`]);
+  });
+}
+
+function updateChildNid(idx, el) {
+  el.value = toEnglishDigits(el.value);
+  children[idx].nid = el.value;
+  const info = parseNationalId(el.value);
+  if (info) {
+    children[idx].gender = info.gender;
+    const newDocType = info.age >= 15 ? "id" : "birth";
+    children[idx].docType = newDocType;
+    renderChildrenInputs();
+  }
+  renderPreview();
+}
+
+function restorePreviews(keys) {
+  keys.forEach(k => {
+    if (imagesStore[k]) {
+      const img = document.getElementById("prev_" + k);
+      if (img) { img.src = imagesStore[k].base64; img.style.display = "block"; }
+    }
+  });
+}
+
+function updateLogo(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => { logoDataUrl = e.target.result; renderPreview(); };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function handleImage(input, key, crop4x6, label) {
+  if (!input.files[0]) return;
+  con
