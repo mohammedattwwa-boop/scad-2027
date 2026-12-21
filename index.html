@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>إقرار حالة اجتماعية لعام 2027 - هيئة قناة السويس</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<script src="https://cloudflare.com"></script>
+<script src="https://unpkg.com"></script>
 <style>
+  @import url('https://googleapis.com');
   :root {
     --primary: #004b87;
     --bg: #f0f4f8;
     --card: #ffffff;
     --border: #cbd5e1;
   }
-  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+  * { box-sizing: border-box; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
   body { background: var(--bg); margin: 0; padding: 15px; color: #1e293b; }
   .container { max-width: 950px; margin: auto; }
   .card {
@@ -222,7 +222,7 @@ let wives = [];
 let children = [];
 
 function toEnglishDigits(str) {
-  return String(str).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  return String(str).replace(/[٠-٩]/g, function(d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
 }
 
 function parseNationalId(nid) {
@@ -233,10 +233,10 @@ function parseNationalId(nid) {
   const month = nid.substring(3, 5);
   const day = nid.substring(5, 7);
   const gender = parseInt(nid[12]) % 2 === 1 ? "ذكر" : "أنثى";
-  const birthDate = new Date(`${year}-${month}-${day}`);
+  const birthDate = new Date(year + "-" + month + "-" + day);
   if (isNaN(birthDate.getTime())) return null;
   const age = Math.floor((new Date() - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
-  return { dob: `${year}/${month}/${day}`, gender, age };
+  return { dob: year + "/" + month + "/" + day, gender: gender, age: age };
 }
 
 function handleEmpNid() {
@@ -263,14 +263,14 @@ function toggleMarital() {
 
 function addWife() {
   if (wives.length >= 4) return alert("الحد الأقصى 4 زوجات");
-  const id = Date.now() + Math.random();
-  wives.push({ id, name: "", nid: "", marriageDate: "", job: "", workplace: "", notes: "" });
+  const id = Date.now() + Math.floor(Math.random() * 1000);
+  wives.push({ id: id, name: "", nid: "", marriageDate: "", job: "", workplace: "", notes: "" });
   renderWivesInputs();
   renderPreview();
 }
 
 function removeWife(id) {
-  wives = wives.filter(w => w.id !== id);
+  wives = wives.filter(function(w) { return w.id !== id; });
   renderWivesInputs();
   renderPreview();
 }
@@ -278,7 +278,7 @@ function removeWife(id) {
 function renderWivesInputs() {
   const container = document.getElementById("wivesContainer");
   container.innerHTML = "";
-  wives.forEach((w, idx) => {
+  wives.forEach(function(w, idx) {
     const num = idx + 1;
     const div = document.createElement("div");
     div.className = "sub-card";
@@ -301,20 +301,20 @@ function renderWivesInputs() {
       </div>
     `;
     container.appendChild(div);
-    restorePreviews([`wifePhoto_${w.id}`, `wifeFront_${w.id}`, `wifeBack_${w.id}`, `wifeHealth_${w.id}`]);
+    restorePreviews(["wifePhoto_" + w.id, "wifeFront_" + w.id, "wifeBack_" + w.id, "wifeHealth_" + w.id]);
   });
   document.getElementById("addWifeBtn").style.display = wives.length >= 4 ? "none" : "inline-flex";
 }
 
 function addChild() {
-  const id = Date.now() + Math.random();
-  children.push({ id, name: "", nid: "", gender: "ذكر", marital: "أعزب", job: "", workplace: "", notes: "", docType: "birth" });
+  const id = Date.now() + Math.floor(Math.random() * 1000);
+  children.push({ id: id, name: "", nid: "", gender: "ذكر", marital: "أعزب", job: "", workplace: "", notes: "", docType: "birth" });
   renderChildrenInputs();
   renderPreview();
 }
 
 function removeChild(id) {
-  children = children.filter(c => c.id !== id);
+  children = children.filter(function(c) { return c.id !== id; });
   renderChildrenInputs();
   renderPreview();
 }
@@ -322,7 +322,7 @@ function removeChild(id) {
 function renderChildrenInputs() {
   const container = document.getElementById("childrenContainer");
   container.innerHTML = "";
-  children.forEach((c, idx) => {
+  children.forEach(function(c, idx) {
     const num = idx + 1;
     const isAdult = c.docType === "id";
     const div = document.createElement("div");
@@ -372,7 +372,7 @@ function renderChildrenInputs() {
       </div>
     `;
     container.appendChild(div);
-    restorePreviews([`childPhoto_${c.id}`, `childBirth_${c.id}`, `childIdFront_${c.id}`, `childIdBack_${c.id}`, `childHealth_${c.id}`]);
+    restorePreviews(["childPhoto_" + c.id, "childBirth_" + c.id, "childIdFront_" + c.id, "childIdBack_" + c.id, "childHealth_" + c.id]);
   });
 }
 
@@ -389,7 +389,7 @@ function updateChildNid(idx, el) {
 }
 
 function restorePreviews(keys) {
-  keys.forEach(k => {
+  keys.forEach(function(k) {
     if (imagesStore[k]) {
       const img = document.getElementById("prev_" + k);
       if (img) { img.src = imagesStore[k].base64; img.style.display = "block"; }
@@ -400,11 +400,5 @@ function restorePreviews(keys) {
 function updateLogo(input) {
   if (!input.files[0]) return;
   const reader = new FileReader();
-  reader.onload = e => { customLogoBase64 = e.target.result; renderPreview(); };
-  reader.readAsDataURL(input.files[0]);
-}
-
-function handleImage(input, key, crop4x6, label) {
-  if (!input.files[0]) return;
-  const reader = new FileReader();
-  r
+  reader.onload = function(e) { customLogoBase64 = e.target.result; renderPreview(); };
+  reader.readAsD
