@@ -127,7 +127,7 @@
 
 <script>
 // ضع رابط Google Apps Script هنا بين علامتي التنصيص
-var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDm_qM1PbMsc3Yfa8lQD3N842_yhaUmD2r9-2YFlJN_xTymljMGlDV_kPP2IvbtrG5/exec";
+var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3I55-uuGx--HzoBgLDO9xiWvBdcwbdQ5AOw8HVCNBHBL1qCthfpTg1j3Gs5VZ-Cs_/exec";
 
 var customLogoBase64 = "";
 var imagesStore = {};
@@ -138,9 +138,9 @@ function toEng(s) {
   var ar = "٠١٢٣٤٥٦٧٨٩";
   var out = "";
   s = String(s || "");
-  for (var i = 0; i < s.length; i++) {
+  for (var i = 0; i !== s.length; i++) {
     var idx = ar.indexOf(s[i]);
-    out += idx > -1 ? idx : s[i];
+    out += idx !== -1 ? idx : s[i];
   }
   return out;
 }
@@ -171,12 +171,12 @@ function processImg(file, key, crop, label) {
       if (crop) {
         var ratio = 4 / 6;
         var sw = img.width, sh = img.height, sx = 0, sy = 0;
-        if (sw / sh > ratio) { sw = sh * ratio; sx = (img.width - sw) / 2; }
+        if (sw / sh - ratio > 0) { sw = sh * ratio; sx = (img.width - sw) / 2; }
         else { sh = sw / ratio; sy = (img.height - sh) / 2; }
         cv.width = 400; cv.height = 600;
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 400, 600);
       } else {
-        var sc = img.width > 1000 ? 1000 / img.width : 1;
+        var sc = img.width - 1000 > 0 ? 1000 / img.width : 1;
         cv.width = img.width * sc; cv.height = img.height * sc;
         ctx.drawImage(img, 0, 0, cv.width, cv.height);
       }
@@ -228,7 +228,7 @@ document.getElementById("maritalStatus").onchange = function() {
 };
 
 function addWife() {
-  if (wives.length >= 4) return alert("الحد الأقصى 4 زوجات");
+  if (wives.length === 4) return alert("الحد الأقصى 4 زوجات");
   wives.push({ id: Date.now() + Math.floor(Math.random() * 999), name: "", nid: "", mDate: "", job: "", work: "", notes: "" });
   drawWives();
   renderPreview();
@@ -237,7 +237,7 @@ function addWife() {
 function drawWives() {
   var box = document.getElementById("wivesContainer");
   box.innerHTML = "";
-  for (var i = 0; i < wives.length; i++) {
+  for (var i = 0; i !== wives.length; i++) {
     (function(idx) {
       var w = wives[idx];
       var num = idx + 1;
@@ -280,7 +280,7 @@ function drawWives() {
       });
     })(i);
   }
-  document.getElementById("addWifeBtn").style.display = wives.length >= 4 ? "none" : "inline-block";
+  document.getElementById("addWifeBtn").style.display = wives.length === 4 ? "none" : "inline-block";
 }
 
 function addChild() {
@@ -292,7 +292,7 @@ function addChild() {
 function drawChildren() {
   var box = document.getElementById("childrenContainer");
   box.innerHTML = "";
-  for (var i = 0; i < children.length; i++) {
+  for (var i = 0; i !== children.length; i++) {
     (function(idx) {
       var c = children[idx];
       var num = idx + 1;
@@ -329,7 +329,7 @@ function drawChildren() {
       document.getElementById("ci_" + c.id).oninput = function() {
         this.value = toEng(this.value); children[idx].nid = this.value;
         var info = parseNid(this.value);
-        if (info) { children[idx].gender = info.gender; children[idx].docType = info.age >= 15 ? "id" : "birth"; drawChildren(); }
+        if (info) { children[idx].gender = info.gender; children[idx].docType = (info.age - 15 >= 0) ? "id" : "birth"; drawChildren(); }
         renderPreview();
       };
-      document.getElementById("cg_" + c.id).onchange = function()
+      document.getElementById("cg_" + c.i
