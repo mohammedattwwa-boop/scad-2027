@@ -4,16 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>إقرار حالة اجتماعية لعام 2027 - هيئة قناة السويس</title>
-<script src="https://unpkg.com"></script>
 <style>
-  @import url('https://googleapis.com');
   :root {
     --primary: #004b87;
     --bg: #f0f4f8;
     --card: #ffffff;
     --border: #cbd5e1;
   }
-  * { box-sizing: border-box; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
+  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
   body { background: var(--bg); margin: 0; padding: 15px; color: #1e293b; }
   .container { max-width: 950px; margin: auto; }
   .card {
@@ -213,13 +211,25 @@
 </div>
 
 <script>
-// الصق رابط تطبيق الويب من Google Apps Script هنا بين علامتي التنصيص
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9X5whixgHeoa_wRvOW1D_xqDQqx6gQwIl6HuFD9mEooy0KMx4ZAf_XRwBhihqM_MM/exec";
+// تحميل مكتبة PDF والخط العربي تلقائياً دون اختصار الروابط
+(function() {
+  var fontLink = document.createElement("link");
+  fontLink.rel = "stylesheet";
+  fontLink.href = "https://" + "googleapis.com";
+  document.head.appendChild(fontLink);
 
-let customLogoBase64 = "";
-const imagesStore = {};
-let wives = [];
-let children = [];
+  var pdfScript = document.createElement("script");
+  pdfScript.src = "https://" + "cloudflare.com";
+  document.head.appendChild(pdfScript);
+})();
+
+// الصق رابط تطبيق الويب من Google Apps Script هنا بين علامتي التنصيص
+var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxX4De7ZRvRLx9dUTq_TpE6hwfsFaM7WHZ4whG6B3Oa3u1G9Fb4uSx_uAMwxTT8S1dZ/exec";
+
+var customLogoBase64 = "";
+var imagesStore = {};
+var wives = [];
+var children = [];
 
 function toEnglishDigits(str) {
   return String(str).replace(/[٠-٩]/g, function(d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
@@ -228,28 +238,28 @@ function toEnglishDigits(str) {
 function parseNationalId(nid) {
   nid = toEnglishDigits(nid).trim();
   if (!/^[23]\d{13}$/.test(nid)) return null;
-  const century = nid[0] === "2" ? "19" : "20";
-  const year = century + nid.substring(1, 3);
-  const month = nid.substring(3, 5);
-  const day = nid.substring(5, 7);
-  const gender = parseInt(nid[12]) % 2 === 1 ? "ذكر" : "أنثى";
-  const birthDate = new Date(year + "-" + month + "-" + day);
+  var century = nid[0] === "2" ? "19" : "20";
+  var year = century + nid.substring(1, 3);
+  var month = nid.substring(3, 5);
+  var day = nid.substring(5, 7);
+  var gender = parseInt(nid[12], 10) % 2 === 1 ? "ذكر" : "أنثى";
+  var birthDate = new Date(year + "-" + month + "-" + day);
   if (isNaN(birthDate.getTime())) return null;
-  const age = Math.floor((new Date() - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
+  var age = Math.floor((new Date() - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
   return { dob: year + "/" + month + "/" + day, gender: gender, age: age };
 }
 
 function handleEmpNid() {
-  const input = document.getElementById("empNid");
+  var input = document.getElementById("empNid");
   input.value = toEnglishDigits(input.value);
-  const info = parseNationalId(input.value);
+  var info = parseNationalId(input.value);
   document.getElementById("empDob").value = info ? info.dob : "";
   renderPreview();
 }
 
 function toggleMarital() {
-  const st = document.getElementById("maritalStatus").value;
-  const sec = document.getElementById("wivesSection");
+  var st = document.getElementById("maritalStatus").value;
+  var sec = document.getElementById("wivesSection");
   if (st === "متزوج") {
     sec.style.display = "block";
     if (wives.length === 0) addWife();
@@ -263,7 +273,7 @@ function toggleMarital() {
 
 function addWife() {
   if (wives.length >= 4) return alert("الحد الأقصى 4 زوجات");
-  const id = Date.now() + Math.floor(Math.random() * 1000);
+  var id = Date.now() + Math.floor(Math.random() * 1000);
   wives.push({ id: id, name: "", nid: "", marriageDate: "", job: "", workplace: "", notes: "" });
   renderWivesInputs();
   renderPreview();
@@ -276,30 +286,29 @@ function removeWife(id) {
 }
 
 function renderWivesInputs() {
-  const container = document.getElementById("wivesContainer");
+  var container = document.getElementById("wivesContainer");
   container.innerHTML = "";
   wives.forEach(function(w, idx) {
-    const num = idx + 1;
-    const div = document.createElement("div");
+    var num = idx + 1;
+    var div = document.createElement("div");
     div.className = "sub-card";
-    div.innerHTML = `
-      <strong>بيانات الزوجة (${num})</strong>
-      <button type="button" class="btn btn-del" onclick="removeWife(${w.id})">حذف</button>
-      <div class="grid" style="margin-top:10px;">
-        <div class="field"><label>الاسم رباعي *</label><input type="text" value="${w.name}" oninput="wives[${idx}].name=this.value; renderPreview()"></div>
-        <div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="${w.nid}" oninput="this.value=toEnglishDigits(this.value); wives[${idx}].nid=this.value; renderPreview()"></div>
-        <div class="field"><label>تاريخ الزواج</label><input type="date" value="${w.marriageDate}" onchange="wives[${idx}].marriageDate=this.value; renderPreview()"></div>
-        <div class="field"><label>الوظيفة</label><input type="text" value="${w.job}" placeholder="مثال: ربة منزل / معلمة" oninput="wives[${idx}].job=this.value; renderPreview()"></div>
-        <div class="field"><label>جهة العمل</label><input type="text" value="${w.workplace}" placeholder="اسم جهة العمل أو لا يوجد" oninput="wives[${idx}].workplace=this.value; renderPreview()"></div>
-        <div class="field"><label>ملاحظات</label><input type="text" value="${w.notes}" oninput="wives[${idx}].notes=this.value; renderPreview()"></div>
-      </div>
-      <div class="upload-grid">
-        <label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifePhoto_${w.id}', true, 'زوجة_${num}_صورة_شخصية')"><img id="prev_wifePhoto_${w.id}"></label>
-        <label class="upload-box"><span>+ وجه بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeFront_${w.id}', false, 'زوجة_${num}_بطاقة_وجه')"><img id="prev_wifeFront_${w.id}"></label>
-        <label class="upload-box"><span>+ ظهر بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeBack_${w.id}', false, 'زوجة_${num}_بطاقة_ظهر')"><img id="prev_wifeBack_${w.id}"></label>
-        <label class="upload-box"><span>+ كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeHealth_${w.id}', false, 'زوجة_${num}_تأمين_صحي')"><img id="prev_wifeHealth_${w.id}"></label>
-      </div>
-    `;
+    div.innerHTML = 
+      '<strong>بيانات الزوجة (' + num + ')</strong>' +
+      '<button type="button" class="btn btn-del" onclick="removeWife(' + w.id + ')">حذف</button>' +
+      '<div class="grid" style="margin-top:10px;">' +
+        '<div class="field"><label>الاسم رباعي *</label><input type="text" value="' + w.name + '" oninput="wives[' + idx + '].name=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="' + w.nid + '" oninput="this.value=toEnglishDigits(this.value); wives[' + idx + '].nid=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>تاريخ الزواج</label><input type="date" value="' + w.marriageDate + '" onchange="wives[' + idx + '].marriageDate=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>الوظيفة</label><input type="text" value="' + w.job + '" placeholder="مثال: ربة منزل / معلمة" oninput="wives[' + idx + '].job=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>جهة العمل</label><input type="text" value="' + w.workplace + '" placeholder="اسم جهة العمل أو لا يوجد" oninput="wives[' + idx + '].workplace=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>ملاحظات</label><input type="text" value="' + w.notes + '" oninput="wives[' + idx + '].notes=this.value; renderPreview()"></div>' +
+      '</div>' +
+      '<div class="upload-grid">' +
+        '<label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'wifePhoto_' + w.id + '\', true, \'زوجة_' + num + '_صورة_شخصية\')"><img id="prev_wifePhoto_' + w.id + '"></label>' +
+        '<label class="upload-box"><span>+ وجه بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'wifeFront_' + w.id + '\', false, \'زوجة_' + num + '_بطاقة_وجه\')"><img id="prev_wifeFront_' + w.id + '"></label>' +
+        '<label class="upload-box"><span>+ ظهر بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'wifeBack_' + w.id + '\', false, \'زوجة_' + num + '_بطاقة_ظهر\')"><img id="prev_wifeBack_' + w.id + '"></label>' +
+        '<label class="upload-box"><span>+ كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'wifeHealth_' + w.id + '\', false, \'زوجة_' + num + '_تأمين_صحي\')"><img id="prev_wifeHealth_' + w.id + '"></label>' +
+      '</div>';
     container.appendChild(div);
     restorePreviews(["wifePhoto_" + w.id, "wifeFront_" + w.id, "wifeBack_" + w.id, "wifeHealth_" + w.id]);
   });
@@ -307,7 +316,7 @@ function renderWivesInputs() {
 }
 
 function addChild() {
-  const id = Date.now() + Math.floor(Math.random() * 1000);
+  var id = Date.now() + Math.floor(Math.random() * 1000);
   children.push({ id: id, name: "", nid: "", gender: "ذكر", marital: "أعزب", job: "", workplace: "", notes: "", docType: "birth" });
   renderChildrenInputs();
   renderPreview();
@@ -320,85 +329,55 @@ function removeChild(id) {
 }
 
 function renderChildrenInputs() {
-  const container = document.getElementById("childrenContainer");
+  var container = document.getElementById("childrenContainer");
   container.innerHTML = "";
   children.forEach(function(c, idx) {
-    const num = idx + 1;
-    const isAdult = c.docType === "id";
-    const div = document.createElement("div");
+    var num = idx + 1;
+    var isAdult = c.docType === "id";
+    var docsHtml = !isAdult 
+      ? '<label class="upload-box"><span>+ صورة شهادة الميلاد</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'childBirth_' + c.id + '\', false, \'ابن_' + num + '_شهادة_ميلاد\')"><img id="prev_childBirth_' + c.id + '"></label>'
+      : '<label class="upload-box"><span>+ وجه بطاقة الابن</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'childIdFront_' + c.id + '\', false, \'ابن_' + num + '_بطاقة_وجه\')"><img id="prev_childIdFront_' + c.id + '"></label>' +
+        '<label class="upload-box"><span>+ ظهر بطاقة الابن</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'childIdBack_' + c.id + '\', false, \'ابن_' + num + '_بطاقة_ظهر\')"><img id="prev_childIdBack_' + c.id + '"></label>';
+
+    var div = document.createElement("div");
     div.className = "sub-card";
-    div.innerHTML = `
-      <strong>بيانات الابن / الابنة (${num})</strong>
-      <button type="button" class="btn btn-del" onclick="removeChild(${c.id})">حذف</button>
-      <div class="grid" style="margin-top:10px;">
-        <div class="field"><label>الاسم رباعي *</label><input type="text" value="${c.name}" oninput="children[${idx}].name=this.value; renderPreview()"></div>
-        <div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="${c.nid}" oninput="updateChildNid(${idx}, this)"></div>
-        <div class="field">
-          <label>النوع (تلقائي من الرقم القومي)</label>
-          <select onchange="children[${idx}].gender=this.value; renderPreview()">
-            <option value="ذكر" ${c.gender === "ذكر" ? "selected" : ""}>ذكر</option>
-            <option value="أنثى" ${c.gender === "أنثى" ? "selected" : ""}>أنثى</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>الحالة الاجتماعية</label>
-          <select onchange="children[${idx}].marital=this.value; renderPreview()">
-            <option value="أعزب" ${c.marital === "أعزب" ? "selected" : ""}>أعزب</option>
-            <option value="متزوج" ${c.marital === "متزوج" ? "selected" : ""}>متزوج</option>
-            <option value="مطلق" ${c.marital === "مطلق" ? "selected" : ""}>مطلق</option>
-            <option value="أرمل" ${c.marital === "أرمل" ? "selected" : ""}>أرمل</option>
-          </select>
-        </div>
-        <div class="field"><label>المهنة</label><input type="text" value="${c.job}" placeholder="طالب / طفل / موظف..." oninput="children[${idx}].job=this.value; renderPreview()"></div>
-        <div class="field"><label>جهة العمل / الدراسة</label><input type="text" value="${c.workplace}" placeholder="اسم المدرسة أو الجامعة أو العمل" oninput="children[${idx}].workplace=this.value; renderPreview()"></div>
-        <div class="field"><label>ملاحظات</label><input type="text" value="${c.notes}" oninput="children[${idx}].notes=this.value; renderPreview()"></div>
-        <div class="field">
-          <label>نوع المستند (تلقائي حسب السن)</label>
-          <select onchange="children[${idx}].docType=this.value; renderChildrenInputs(); renderPreview();">
-            <option value="birth" ${!isAdult ? "selected" : ""}>شهادة ميلاد (لم تصدر بطاقة)</option>
-            <option value="id" ${isAdult ? "selected" : ""}>بطاقة رقم قومي (صدرت بطاقة)</option>
-          </select>
-        </div>
-      </div>
-      <div class="upload-grid">
-        <label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childPhoto_${c.id}', true, 'ابن_${num}_صورة_شخصية')"><img id="prev_childPhoto_${c.id}"></label>
-        ${!isAdult ? `
-          <label class="upload-box"><span>+ صورة شهادة الميلاد</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childBirth_${c.id}', false, 'ابن_${num}_شهادة_ميلاد')"><img id="prev_childBirth_${c.id}"></label>
-        ` : `
-          <label class="upload-box"><span>+ وجه بطاقة الابن</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childIdFront_${c.id}', false, 'ابن_${num}_بطاقة_وجه')"><img id="prev_childIdFront_${c.id}"></label>
-          <label class="upload-box"><span>+ ظهر بطاقة الابن</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childIdBack_${c.id}', false, 'ابن_${num}_بطاقة_ظهر')"><img id="prev_childIdBack_${c.id}"></label>
-        `}
-        <label class="upload-box"><span>+ كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'childHealth_${c.id}', false, 'ابن_${num}_تأمين_صحي')"><img id="prev_childHealth_${c.id}"></label>
-      </div>
-    `;
+    div.innerHTML = 
+      '<strong>بيانات الابن / الابنة (' + num + ')</strong>' +
+      '<button type="button" class="btn btn-del" onclick="removeChild(' + c.id + ')">حذف</button>' +
+      '<div class="grid" style="margin-top:10px;">' +
+        '<div class="field"><label>الاسم رباعي *</label><input type="text" value="' + c.name + '" oninput="children[' + idx + '].name=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="' + c.nid + '" oninput="updateChildNid(' + idx + ', this)"></div>' +
+        '<div class="field">' +
+          '<label>النوع (تلقائي من الرقم القومي)</label>' +
+          '<select onchange="children[' + idx + '].gender=this.value; renderPreview()">' +
+            '<option value="ذكر"' + (c.gender === "ذكر" ? " selected" : "") + '>ذكر</option>' +
+            '<option value="أنثى"' + (c.gender === "أنثى" ? " selected" : "") + '>أنثى</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label>الحالة الاجتماعية</label>' +
+          '<select onchange="children[' + idx + '].marital=this.value; renderPreview()">' +
+            '<option value="أعزب"' + (c.marital === "أعزب" ? " selected" : "") + '>أعزب</option>' +
+            '<option value="متزوج"' + (c.marital === "متزوج" ? " selected" : "") + '>متزوج</option>' +
+            '<option value="مطلق"' + (c.marital === "مطلق" ? " selected" : "") + '>مطلق</option>' +
+            '<option value="أرمل"' + (c.marital === "أرمل" ? " selected" : "") + '>أرمل</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="field"><label>المهنة</label><input type="text" value="' + c.job + '" placeholder="طالب / طفل / موظف..." oninput="children[' + idx + '].job=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>جهة العمل / الدراسة</label><input type="text" value="' + c.workplace + '" placeholder="اسم المدرسة أو الجامعة أو العمل" oninput="children[' + idx + '].workplace=this.value; renderPreview()"></div>' +
+        '<div class="field"><label>ملاحظات</label><input type="text" value="' + c.notes + '" oninput="children[' + idx + '].notes=this.value; renderPreview()"></div>' +
+        '<div class="field">' +
+          '<label>نوع المستند (تلقائي حسب السن)</label>' +
+          '<select onchange="children[' + idx + '].docType=this.value; renderChildrenInputs(); renderPreview();">' +
+            '<option value="birth"' + (!isAdult ? " selected" : "") + '>شهادة ميلاد (لم تصدر بطاقة)</option>' +
+            '<option value="id"' + (isAdult ? " selected" : "") + '>بطاقة رقم قومي (صدرت بطاقة)</option>' +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+      '<div class="upload-grid">' +
+        '<label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'childPhoto_' + c.id + '\', true, \'ابن_' + num + '_صورة_شخصية\')"><img id="prev_childPhoto_' + c.id + '"></label>' +
+        docsHtml +
+        '<label class="upload-box"><span>+ كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, \'childHealth_' + c.id + '\', false, \'ابن_' + num + '_تأمين_صحي\')"><img id="prev_childHealth_' + c.id + '"></label>' +
+      '</div>';
     container.appendChild(div);
-    restorePreviews(["childPhoto_" + c.id, "childBirth_" + c.id, "childIdFront_" + c.id, "childIdBack_" + c.id, "childHealth_" + c.id]);
-  });
-}
-
-function updateChildNid(idx, el) {
-  el.value = toEnglishDigits(el.value);
-  children[idx].nid = el.value;
-  const info = parseNationalId(el.value);
-  if (info) {
-    children[idx].gender = info.gender;
-    children[idx].docType = info.age >= 15 ? "id" : "birth";
-    renderChildrenInputs();
-  }
-  renderPreview();
-}
-
-function restorePreviews(keys) {
-  keys.forEach(function(k) {
-    if (imagesStore[k]) {
-      const img = document.getElementById("prev_" + k);
-      if (img) { img.src = imagesStore[k].base64; img.style.display = "block"; }
-    }
-  });
-}
-
-function updateLogo(input) {
-  if (!input.files[0]) return;
-  const reader = new FileReader();
-  reader.onload = function(e) { customLogoBase64 = e.target.result; renderPreview(); };
-  reader.readAsD
+    restorePreviews(["childPhoto_" + c.id, "childBirth_" + c.id, "childIdFront
