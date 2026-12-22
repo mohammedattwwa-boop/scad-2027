@@ -59,10 +59,10 @@ table.t th{background:#e2e8f0}
       </select>
     </div>
     <div class="f"><label>صورة الموظف (4×6) *</label><input type="file" accept="image/*" onchange="up(this,'p0','صورة_الموظف',1)"></div>
-    <div class="f"><label>وجه بطاقة الموظف *</label><input type="file" accept="image/*" onchange="up(this,'f1','بطاقة_الموظف_وجه')"></div>
-    <div class="f"><label>ظهر بطاقة الموظف *</label><input type="file" accept="image/*" onchange="up(this,'f2','بطاقة_الموظف_ظهر')"></div>
-    <div class="f"><label>وجه كارنيه التأمين الصحي</label><input type="file" accept="image/*" onchange="up(this,'f3','تأمين_الموظف_وجه')"></div>
-    <div class="f"><label>ظهر كارنيه التأمين الصحي</label><input type="file" accept="image/*" onchange="up(this,'f4','تأمين_الموظف_ظهر')"></div>
+    <div class="f"><label>وجه بطاقة الموظف *</label><input type="file" accept="image/*" onchange="up(this,'f1','بطاقة_الموظف_وجه',0)"></div>
+    <div class="f"><label>ظهر بطاقة الموظف *</label><input type="file" accept="image/*" onchange="up(this,'f2','بطاقة_الموظف_ظهر',0)"></div>
+    <div class="f"><label>وجه كارنيه التأمين الصحي</label><input type="file" accept="image/*" onchange="up(this,'f3','تأمين_الموظف_وجه',0)"></div>
+    <div class="f"><label>ظهر كارنيه التأمين الصحي</label><input type="file" accept="image/*" onchange="up(this,'f4','تأمين_الموظف_ظهر',0)"></div>
   </div>
 </div>
 
@@ -152,28 +152,53 @@ function addW() {
   draw();
 }
 
+function delW(idx) {
+  W.splice(idx, 1);
+  drawW();
+  draw();
+}
+
 function drawW() {
-  var h = "";
+  var wc = document.getElementById("wc");
+  wc.innerHTML = "";
   for (var i = 0; i < W.length; i++) {
-    var w = W[i], u = i + 1;
-    h += '<div class="sub"><b>زوجة ' + u + '</b><button type="button" class="btn del" onclick="W.splice(' + i + ',1);drawW();draw()">حذف</button>' +
-      '<div class="g" style="margin-top:8px">' +
-      '<div class="f"><label>الاسم رباعي</label><input value="' + w.n + '" oninput="W[' + i + '].n=this.value;draw()"></div>' +
-      '<div class="f"><label>الرقم القومي</label><input maxlength="14" value="' + w.i + '" oninput="this.value=en(this.value);W[' + i + '].i=this.value;draw()"></div>' +
-      '<div class="f"><label>تاريخ الزواج</label><input type="date" value="' + w.d + '" onchange="W[' + i + '].d=this.value;draw()"></div>' +
-      '<div class="f"><label>الوظيفة</label><input value="' + w.j + '" oninput="W[' + i + '].j=this.value;draw()"></div>' +
-      '<div class="f"><label>جهة العمل</label><input value="' + w.w + '" oninput="W[' + i + '].w=this.value;draw()"></div>' +
-      '<div class="f"><label>ملاحظات</label><input value="' + w.o + '" oninput="W[' + i + '].o=this.value;draw()"></div>' +
-      '<div class="f"><label>صورة شخصية (4×6)</label><input type="file" accept="image/*" onchange="up(this,'wp' + w.k + '','زوجة_' + u + '_صورة',1)"></div>' +
-      '<div class="f"><label>وجه البطاقة</label><input type="file" accept="image/*" onchange="up(this,'wf' + w.k + '','زوجة_' + u + '_بطاقة_وجه')"></div>' +
-      '<div class="f"><label>ظهر البطاقة</label><input type="file" accept="image/*" onchange="up(this,'wb' + w.k + '','زوجة_' + u + '_بطاقة_ظهر')"></div>' +
-      '</div></div>';
+    (function(idx) {
+      var w = W[idx], u = idx + 1;
+      var div = document.createElement("div");
+      div.className = "sub";
+      div.innerHTML =
+        '<b>زوجة ' + u + '</b>' +
+        '<button type="button" class="btn del" onclick="delW(' + idx + ')">حذف</button>' +
+        '<div class="g" style="margin-top:8px">' +
+          '<div class="f"><label>الاسم رباعي</label><input value="' + w.n + '" oninput="W[' + idx + '].n=this.value;draw()"></div>' +
+          '<div class="f"><label>الرقم القومي</label><input maxlength="14" value="' + w.i + '" oninput="this.value=en(this.value);W[' + idx + '].i=this.value;draw()"></div>' +
+          '<div class="f"><label>تاريخ الزواج</label><input type="date" value="' + w.d + '" onchange="W[' + idx + '].d=this.value;draw()"></div>' +
+          '<div class="f"><label>الوظيفة</label><input value="' + w.j + '" oninput="W[' + idx + '].j=this.value;draw()"></div>' +
+          '<div class="f"><label>جهة العمل</label><input value="' + w.w + '" oninput="W[' + idx + '].w=this.value;draw()"></div>' +
+          '<div class="f"><label>ملاحظات</label><input value="' + w.o + '" oninput="W[' + idx + '].o=this.value;draw()"></div>' +
+          '<div class="f"><label>صورة شخصية (4×6)</label><input type="file" accept="image/*" data-k="wp' + w.k + '" data-l="زوجة_' + u + '_صورة" data-c="1"></div>' +
+          '<div class="f"><label>وجه البطاقة</label><input type="file" accept="image/*" data-k="wf' + w.k + '" data-l="زوجة_' + u + '_بطاقة_وجه" data-c="0"></div>' +
+          '<div class="f"><label>ظهر البطاقة</label><input type="file" accept="image/*" data-k="wb' + w.k + '" data-l="زوجة_' + u + '_بطاقة_ظهر" data-c="0"></div>' +
+        '</div>';
+      var files = div.querySelectorAll('input[type="file"]');
+      for (var f = 0; f < files.length; f++) {
+        files[f].onchange = function() {
+          up(this, this.getAttribute("data-k"), this.getAttribute("data-l"), Number(this.getAttribute("data-c")));
+        };
+      }
+      wc.appendChild(div);
+    })(i);
   }
-  document.getElementById("wc").innerHTML = h;
 }
 
 function addC() {
   C.push({ k: String(Date.now()) + Math.floor(Math.random() * 1000), n: "", i: "", g: "ذكر", m: "أعزب", j: "", w: "", o: "", t: "b" });
+  drawC();
+  draw();
+}
+
+function delC(idx) {
+  C.splice(idx, 1);
   drawC();
   draw();
 }
@@ -191,26 +216,44 @@ function onCni(el, idx) {
 }
 
 function drawC() {
-  var h = "";
+  var cc = document.getElementById("cc");
+  cc.innerHTML = "";
   for (var i = 0; i < C.length; i++) {
-    var c = C[i], u = i + 1, id = c.t === "i";
-    h += '<div class="sub"><b>ابن / ابنة ' + u + '</b><button type="button" class="btn del" onclick="C.splice(' + i + ',1);drawC();draw()">حذف</button>' +
-      '<div class="g" style="margin-top:8px">' +
-      '<div class="f"><label>الاسم رباعي</label><input value="' + c.n + '" oninput="C[' + i + '].n=this.value;draw()"></div>' +
-      '<div class="f"><label>الرقم القومي</label><input maxlength="14" value="' + c.i + '" oninput="onCni(this,' + i + ')"></div>' +
-      '<div class="f"><label>النوع</label><select onchange="C[' + i + '].g=this.value;draw()"><option value="ذكر"' + (c.g === "ذكر" ? " selected" : "") + '>ذكر</option><option value="أنثى"' + (c.g === "أنثى" ? " selected" : "") + '>أنثى</option></select></div>' +
-      '<div class="f"><label>الحالة الاجتماعية</label><select onchange="C[' + i + '].m=this.value;draw()"><option value="أعزب"' + (c.m === "أعزب" ? " selected" : "") + '>أعزب</option><option value="متزوج"' + (c.m === "متزوج" ? " selected" : "") + '>متزوج</option><option value="مطلق"' + (c.m === "مطلق" ? " selected" : "") + '>مطلق</option><option value="أرمل"' + (c.m === "أرمل" ? " selected" : "") + '>أرمل</option></select></div>' +
-      '<div class="f"><label>الوظيفة</label><input value="' + c.j + '" oninput="C[' + i + '].j=this.value;draw()"></div>' +
-      '<div class="f"><label>جهة العمل / الدراسة</label><input value="' + c.w + '" oninput="C[' + i + '].w=this.value;draw()"></div>' +
-      '<div class="f"><label>ملاحظات</label><input value="' + c.o + '" oninput="C[' + i + '].o=this.value;draw()"></div>' +
-      '<div class="f"><label>نوع المستند</label><select onchange="C[' + i + '].t=this.value;drawC();draw()"><option value="b"' + (!id ? " selected" : "") + '>شهادة ميلاد</option><option value="i"' + (id ? " selected" : "") + '>بطاقة رقم قومي</option></select></div>' +
-      '<div class="f"><label>صورة شخصية (4×6)</label><input type="file" accept="image/*" onchange="up(this,'cp' + c.k + '','ابن_' + u + '_صورة',1)"></div>' +
-      (id ? '<div class="f"><label>وجه بطاقة الابن</label><input type="file" accept="image/*" onchange="up(this,'cb' + c.k + '','ابن_' + u + '_بطاقة_وجه')"></div><div class="f"><label>ظهر بطاقة الابن</label><input type="file" accept="image/*" onchange="up(this,'cd' + c.k + '','ابن_' + u + '_بطاقة_ظهر')"></div>' : '<div class="f"><label>شهادة الميلاد</label><input type="file" accept="image/*" onchange="up(this,'cb' + c.k + '','ابن_' + u + '_شهادة_ميلاد')"></div>') +
-      '<div class="f"><label>وجه كارنيه التأمين الصحي</label><input type="file" accept="image/*" onchange="up(this,'ch1' + c.k + '','ابن_' + u + '_تأمين_وجه')"></div>' +
-      '<div class="f"><label>ظهر كارنيه التأمين الصحي</label><input type="file" accept="image/*" onchange="up(this,'ch2' + c.k + '','ابن_' + u + '_تأمين_ظهر')"></div>' +
-      '</div></div>';
+    (function(idx) {
+      var c = C[idx], u = idx + 1, isId = c.t === "i";
+      var div = document.createElement("div");
+      div.className = "sub";
+      var docsHtml = isId
+        ? '<div class="f"><label>وجه بطاقة الابن</label><input type="file" accept="image/*" data-k="cb' + c.k + '" data-l="ابن_' + u + '_بطاقة_وجه" data-c="0"></div>' +
+          '<div class="f"><label>ظهر بطاقة الابن</label><input type="file" accept="image/*" data-k="cd' + c.k + '" data-l="ابن_' + u + '_بطاقة_ظهر" data-c="0"></div>'
+        : '<div class="f"><label>شهادة الميلاد</label><input type="file" accept="image/*" data-k="cb' + c.k + '" data-l="ابن_' + u + '_شهادة_ميلاد" data-c="0"></div>';
+
+      div.innerHTML =
+        '<b>ابن / ابنة ' + u + '</b>' +
+        '<button type="button" class="btn del" onclick="delC(' + idx + ')">حذف</button>' +
+        '<div class="g" style="margin-top:8px">' +
+          '<div class="f"><label>الاسم رباعي</label><input value="' + c.n + '" oninput="C[' + idx + '].n=this.value;draw()"></div>' +
+          '<div class="f"><label>الرقم القومي</label><input maxlength="14" value="' + c.i + '" oninput="onCni(this,' + idx + ')"></div>' +
+          '<div class="f"><label>النوع</label><select onchange="C[' + idx + '].g=this.value;draw()"><option value="ذكر"' + (c.g === "ذكر" ? " selected" : "") + '>ذكر</option><option value="أنثى"' + (c.g === "أنثى" ? " selected" : "") + '>أنثى</option></select></div>' +
+          '<div class="f"><label>الحالة الاجتماعية</label><select onchange="C[' + idx + '].m=this.value;draw()"><option value="أعزب"' + (c.m === "أعزب" ? " selected" : "") + '>أعزب</option><option value="متزوج"' + (c.m === "متزوج" ? " selected" : "") + '>متزوج</option><option value="مطلق"' + (c.m === "مطلق" ? " selected" : "") + '>مطلق</option><option value="أرمل"' + (c.m === "أرمل" ? " selected" : "") + '>أرمل</option></select></div>' +
+          '<div class="f"><label>الوظيفة</label><input value="' + c.j + '" oninput="C[' + idx + '].j=this.value;draw()"></div>' +
+          '<div class="f"><label>جهة العمل / الدراسة</label><input value="' + c.w + '" oninput="C[' + idx + '].w=this.value;draw()"></div>' +
+          '<div class="f"><label>ملاحظات</label><input value="' + c.o + '" oninput="C[' + idx + '].o=this.value;draw()"></div>' +
+          '<div class="f"><label>نوع المستند</label><select onchange="C[' + idx + '].t=this.value;drawC();draw()"><option value="b"' + (!isId ? " selected" : "") + '>شهادة ميلاد</option><option value="i"' + (isId ? " selected" : "") + '>بطاقة رقم قومي</option></select></div>' +
+          '<div class="f"><label>صورة شخصية (4×6)</label><input type="file" accept="image/*" data-k="cp' + c.k + '" data-l="ابن_' + u + '_صورة" data-c="1"></div>' +
+          docsHtml +
+          '<div class="f"><label>وجه كارنيه التأمين الصحي</label><input type="file" accept="image/*" data-k="ch1' + c.k + '" data-l="ابن_' + u + '_تأمين_وجه" data-c="0"></div>' +
+          '<div class="f"><label>ظهر كارنيه التأمين الصحي</label><input type="file" accept="image/*" data-k="ch2' + c.k + '" data-l="ابن_' + u + '_تأمين_ظهر" data-c="0"></div>' +
+        '</div>';
+      var files = div.querySelectorAll('input[type="file"]');
+      for (var f = 0; f < files.length; f++) {
+        files[f].onchange = function() {
+          up(this, this.getAttribute("data-k"), this.getAttribute("data-l"), Number(this.getAttribute("data-c")));
+        };
+      }
+      cc.appendChild(div);
+    })(i);
   }
-  document.getElementById("cc").innerHTML = h;
 }
 
 function draw() {
@@ -306,7 +349,9 @@ function sendData(id, nm, images, pdfBase64, sb, ms) {
     });
 }
 
-addW();
+window.onload = function() {
+  addW();
+};
 </script>
 </body>
 </html>
