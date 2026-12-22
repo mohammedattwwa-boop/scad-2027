@@ -1,5 +1,229 @@
-const apiUrl = "YOUR_APPS_SCRIPT_WEB_APP_URL";
-async function sendForm(formData) {
-  const res = await fetch(apiUrl, { method: "POST", body: JSON.stringify(formData) });
-  return await res.json();
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إقرار حالة اجتماعية لعام 2027 - هيئة قناة السويس</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://cloudflare.com"></script>
+<style>
+  :root { --primary: #003366; --accent: #0d9488; --bg: #f1f5f9; --border: #cbd5e1; }
+  * { box-sizing: border-box; font-family: 'Cairo', Tahoma, sans-serif; }
+  body { background: var(--bg); margin: 0; padding: 15px; color: #1e293b; }
+  .container { max-width: 960px; margin: auto; }
+  .card { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-top: 5px solid var(--primary); }
+  h2 { color: var(--primary); margin-top: 0; font-size: 1.2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; }
+  label { font-weight: 700; font-size: 0.86rem; margin-bottom: 5px; color: #334155; }
+  input, select { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+  input[readonly] { background: #f8fafc; color: #475569; font-weight: 700; }
+  .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 15px; }
+  .upload-box { border: 2px dashed #94a3b8; border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; background: #f8fafc; transition: 0.2s; }
+  .upload-box:hover { border-color: var(--primary); background: #eff6ff; }
+  .upload-box img { max-width: 100%; max-height: 100px; margin-top: 8px; border-radius: 6px; display: none; object-fit: cover; }
+  .upload-box span { font-size: 0.82rem; font-weight: 700; color: var(--primary); display: block; }
+  .sub-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-top: 15px; background: #f8fafc; position: relative; }
+  .btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-add { background: var(--accent); color: #fff; margin-top: 12px; }
+  .btn-del { background: #ef4444; color: #fff; padding: 4px 12px; font-size: 0.8rem; position: absolute; left: 15px; top: 15px; }
+  .btn-submit { background: var(--primary); color: #fff; width: 100%; justify-content: center; padding: 15px; font-size: 1.15rem; margin-top: 14px; }
+  .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+  #pdf-wrapper { background: #e2e8f0; padding: 18px; border-radius: 8px; overflow-x: auto; }
+  #pdf-document { width: 194mm; min-height: 275mm; margin: auto; background: #fff; color: #0f172a; padding: 10mm 12mm; border: 2px solid #003366; font-size: 11.5px; line-height: 1.5; }
+  .doc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px double #003366; padding-bottom: 10px; margin-bottom: 12px; }
+  .header-right { text-align: right; }
+  .header-right .gov { font-weight: 800; font-size: 14px; color: #003366; }
+  .header-right .auth { font-weight: 800; font-size: 15px; color: #0f172a; }
+  .header-right .dept { font-weight: 700; font-size: 13px; color: #334155; }
+  .header-center { text-align: center; }
+  .header-center h1 { font-size: 17px; margin: 0; color: #003366; background: #f0f7ff; padding: 6px 18px; border: 1.5px solid #003366; border-radius: 6px; }
+  .header-center .sub-yr { font-size: 11px; font-weight: 700; color: #475569; margin-top: 4px; }
+  .header-left { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .photo-frame { width: 28mm; height: 37mm; border: 1.5px solid #003366; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+  table.nid-grid { border-collapse: collapse; direction: ltr; }
+  table.nid-grid td { width: 13.5px; height: 18px; border: 1px solid #003366; text-align: center; font-size: 10px; font-weight: 800; padding: 0; background: #f8fafc; }
+  .sec-title { background: #003366; color: #fff; padding: 5px 12px; font-weight: 700; font-size: 12.5px; margin: 12px 0 6px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table.print-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  table.print-table th, table.print-table td { border: 1px solid #64748b; padding: 5px 6px; text-align: center; font-size: 11px; }
+  table.print-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .thumb-4x6 { width: 18mm; height: 24mm; object-fit: cover; border: 1px solid #475569; border-radius: 3px; display: block; margin: auto; }
+  .declaration-box { margin-top: 14px; border: 1.5px solid #003366; background: #f8fafc; padding: 12px 15px; border-radius: 6px; }
+  .sig-row { display: flex; justify-content: space-between; margin-top: 22px; padding-top: 10px; border-top: 1px dashed #94a3b8; font-weight: 800; font-size: 12px; color: #003366; }
+  .attachments-page { page-break-before: always; padding-top: 5px; }
+  .att-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .att-item { border: 1.5px solid #64748b; padding: 8px; text-align: center; border-radius: 6px; page-break-inside: avoid; }
+  .att-item h4 { margin: 0 0 6px; font-size: 11.5px; color: #fff; background: #003366; padding: 4px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .att-item img { max-width: 100%; max-height: 58mm; object-fit: contain; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h2>أولاً: البيانات الأساسية للموظف</h2>
+    <div class="grid">
+      <div class="field"><label>رقم الموظف (إجباري) *</label><input type="text" id="empId" oninput="renderPreview()"></div>
+      <div class="field"><label>الاسم رباعي *</label><input type="text" id="empName" oninput="renderPreview()"></div>
+      <div class="field"><label>الوظيفة *</label><input type="text" id="empJob" oninput="renderPreview()"></div>
+      <div class="field"><label>الرقم القومي (14 رقماً) *</label><input type="text" id="empNid" maxlength="14" oninput="handleEmpNid()"></div>
+      <div class="field"><label>تاريخ الميلاد (تلقائي)</label><input type="text" id="empDob" readonly></div>
+      <div class="field"><label>موقع العمل *</label><input type="text" id="empLocation" oninput="renderPreview()"></div>
+      <div class="field"><label>رقم الموبايل *</label><input type="tel" id="empPhone" oninput="renderPreview()"></div>
+      <div class="field">
+        <label>الحالة الاجتماعية *</label>
+        <select id="maritalStatus" onchange="toggleMarital()">
+          <option value="متزوج">متزوج</option>
+          <option value="أعزب" selected>أعزب</option>
+          <option value="مطلق">مطلق</option>
+          <option value="أرمل">أرمل</option>
+        </select>
+      </div>
+    </div>
+    <div class="upload-grid">
+      <label class="upload-box"><span>+ الصورة الشخصية (4×6) *</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'empPhoto', true, 'صورة_شخصية_الموظف')"><img id="prev_empPhoto"></label>
+      <label class="upload-box"><span>+ وجه بطاقة الموظف *</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'empIdFront', false, 'بطاقة_الموظف_وجه')"><img id="prev_empIdFront"></label>
+      <label class="upload-box"><span>+ ظهر بطاقة الموظف *</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'empIdBack', false, 'بطاقة_الموظف_ظهر')"><img id="prev_empIdBack"></label>
+      <label class="upload-box"><span>+ وجه كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'empHealthFront', false, 'تأمين_صحي_الموظف_وجه')"><img id="prev_empHealthFront"></label>
+      <label class="upload-box"><span>+ ظهر كارنيه التأمين الصحي</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'empHealthBack', false, 'تأمين_صحي_الموظف_ظهر')"><img id="prev_empHealthBack"></label>
+    </div>
+  </div>
+
+  <div class="card" id="wivesSection" style="display:none;">
+    <h2>ثانياً: بيانات الزوجة (بحد أقصى 4 زوجات)</h2>
+    <div id="wivesContainer"></div>
+    <button type="button" class="btn btn-add" id="addWifeBtn" onclick="addWife()">+ إضافة زوجة</button>
+  </div>
+
+  <div class="card">
+    <h2>ثالثاً: بيانات الأبناء (إن وجد)</h2>
+    <div id="childrenContainer"></div>
+    <button type="button" class="btn btn-add" onclick="addChild()">+ إضافة ابن أو ابنة</button>
+  </div>
+
+  <div class="card">
+    <h2>معاينة الإقرار الرسمي قبل الاعتماد</h2>
+    <div id="pdf-wrapper"><div id="pdf-document"></div></div>
+    <button type="button" class="btn btn-submit" id="submitBtn" onclick="submitForm()">اعتماد وإرسال الاستمارة وحفظ PDF</button>
+    <p id="statusMsg" style="text-align:center; font-weight:700; margin-top:10px;"></p>
+  </div>
+</div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://google.com";
+const imagesStore = {};
+let wives = [];
+let children = [];
+
+function toEnglishDigits(str) {
+  return String(str).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 }
+
+function parseNationalId(nid) {
+  nid = toEnglishDigits(nid).trim();
+  if (!/^[23]\d{13}$/.test(nid)) return null;
+  const century = nid[0] === "2" ? "19" : "20";
+  const year = century + nid.substring(1, 3);
+  const month = nid.substring(3, 5);
+  const day = nid.substring(5, 7);
+  const gender = parseInt(nid[12], 10) % 2 === 1 ? "ذكر" : "أنثى";
+  const birthDate = new Date(`${year}-${month}-${day}`);
+  if (isNaN(birthDate.getTime())) return null;
+  const age = Math.floor((new Date() - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
+  return { dob: `${year}/${month}/${day}`, gender, age };
+}
+
+function handleEmpNid() {
+  const input = document.getElementById("empNid");
+  input.value = toEnglishDigits(input.value);
+  const info = parseNationalId(input.value);
+  document.getElementById("empDob").value = info ? info.dob : "";
+  renderPreview();
+}
+
+function toggleMarital() {
+  const st = document.getElementById("maritalStatus").value;
+  const sec = document.getElementById("wivesSection");
+  if (st === "متزوج") {
+    sec.style.display = "block";
+    if (wives.length === 0) addWife();
+  } else {
+    sec.style.display = "none";
+    wives = [];
+    document.getElementById("wivesContainer").innerHTML = "";
+  }
+  renderPreview();
+}
+
+function addWife() {
+  if (wives.length >= 4) return alert("الحد الأقصى 4 زوجات");
+  wives.push({ id: Date.now() + Math.floor(Math.random() * 1000), name: "", nid: "", marriageDate: "", job: "", workplace: "", notes: "" });
+  renderWivesInputs();
+  renderPreview();
+}
+
+function removeWife(id) {
+  wives = wives.filter(w => w.id !== id);
+  renderWivesInputs();
+  renderPreview();
+}
+
+function renderWivesInputs() {
+  const container = document.getElementById("wivesContainer");
+  container.innerHTML = "";
+  wives.forEach((w, idx) => {
+    const num = idx + 1;
+    const div = document.createElement("div");
+    div.className = "sub-card";
+    div.innerHTML = `
+      <strong>بيانات الزوجة (${num})</strong>
+      <button type="button" class="btn btn-del" onclick="removeWife(${w.id})">حذف</button>
+      <div class="grid" style="margin-top:10px;">
+        <div class="field"><label>الاسم رباعي *</label><input type="text" value="${w.name}" oninput="wives[${idx}].name=this.value; renderPreview()"></div>
+        <div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="${w.nid}" oninput="this.value=toEnglishDigits(this.value); wives[${idx}].nid=this.value; renderPreview()"></div>
+        <div class="field"><label>تاريخ الزواج</label><input type="date" value="${w.marriageDate}" onchange="wives[${idx}].marriageDate=this.value; renderPreview()"></div>
+        <div class="field"><label>الوظيفة</label><input type="text" value="${w.job}" oninput="wives[${idx}].job=this.value; renderPreview()"></div>
+        <div class="field"><label>جهة العمل</label><input type="text" value="${w.workplace}" oninput="wives[${idx}].workplace=this.value; renderPreview()"></div>
+        <div class="field"><label>ملاحظات</label><input type="text" value="${w.notes}" oninput="wives[${idx}].notes=this.value; renderPreview()"></div>
+      </div>
+      <div class="upload-grid">
+        <label class="upload-box"><span>+ صورة شخصية 4×6</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifePhoto_${w.id}', true, 'زوجة_${num}_صورة_شخصية')"><img id="prev_wifePhoto_${w.id}"></label>
+        <label class="upload-box"><span>+ وجه بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeFront_${w.id}', false, 'زوجة_${num}_بطاقة_وجه')"><img id="prev_wifeFront_${w.id}"></label>
+        <label class="upload-box"><span>+ ظهر بطاقة الزوجة</span><input type="file" accept="image/*" hidden onchange="handleImage(this, 'wifeBack_${w.id}', false, 'زوجة_${num}_بطاقة_ظهر')"><img id="prev_wifeBack_${w.id}"></label>
+      </div>
+    `;
+    container.appendChild(div);
+    restorePreviews([`wifePhoto_${w.id}`, `wifeFront_${w.id}`, `wifeBack_${w.id}`]);
+  });
+  document.getElementById("addWifeBtn").style.display = wives.length >= 4 ? "none" : "inline-flex";
+}
+
+function addChild() {
+  children.push({ id: Date.now() + Math.floor(Math.random() * 1000), name: "", nid: "", gender: "ذكر", marital: "أعزب", job: "", workplace: "", notes: "", docType: "birth" });
+  renderChildrenInputs();
+  renderPreview();
+}
+
+function removeChild(id) {
+  children = children.filter(c => c.id !== id);
+  renderChildrenInputs();
+  renderPreview();
+}
+
+function renderChildrenInputs() {
+  const container = document.getElementById("childrenContainer");
+  container.innerHTML = "";
+  children.forEach((c, idx) => {
+    const num = idx + 1;
+    const isAdult = c.docType === "id";
+    const div = document.createElement("div");
+    div.className = "sub-card";
+    div.innerHTML = `
+      <strong>بيانات الابن / الابنة (${num})</strong>
+      <button type="button" class="btn btn-del" onclick="removeChild(${c.id})">حذف</button>
+      <div class="grid" style="margin-top:10px;">
+        <div class="field"><label>الاسم رباعي *</label><input type="text" value="${c.name}" oninput="children[${idx}].name=this.value; renderPreview()"></div>
+        <div class="field"><label>الرقم القومي *</label><input type="text" maxlength="14" value="${c.nid}" oninput="updateChildNid(${idx}, this)"></div>
+        <div class="field"><label>النوع</label><select onchange="children[${idx}].gender=this.value; renderPreview()"><option value="ذكر" ${c.gender==="ذكر"?"selected":""}>ذكر</option><option value="أنثى" ${c.gender==="أنثى"?"selected":""}>أنثى</option></select></div>
+        <div class="field"><label>الحالة الاجتماعية</label><select onchange="children[${idx}].marital=this.value; renderPreview()"><option value="أعزب" ${c.marital==="أعزب"?"selected":""}>أعزب</option><option value="متزوج" ${c.marital==="متزوج"?"selected":""}>متزوج</option><option value="مطلق" ${c.marital==="مطلق"?"selected":""}>مطلق</option><option value="أرمل" ${c.marital==="أرمل"?"selected":""}>أرمل</option></select></div>
+        <div class="field"><label>الوظيفة</label><input type="text" value="${c.job}" oninput="children[${idx}].job=this.value; renderPreview()"></div>
